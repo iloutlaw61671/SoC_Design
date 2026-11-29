@@ -45,6 +45,9 @@ xsim.dir/
 !/Report/results/ledcntrl_timing_synth_lab3.rpt
 !/Submission/SoC_Dice_Plain/results/final_utilization.rpt
 
+# Keep the final hardware platform so the Vitis platform can be rebuilt from a fresh clone.
+!/Submission/SoC_Dice_Plain/Vivado/basys3_top.xsa
+
 # Vitis workspace state, platform outputs and application builds
 **/VITIS/**/.ide/
 **/VITIS/**/_ide/
@@ -54,9 +57,16 @@ xsim.dir/
 **/VITIS/**/.cache/
 **/VITIS/**/build/
 **/VITIS/**/export/
-**/VITIS/**/bsp/
-**/VITIS/basys3component/hw/
 **/VITIS/**/compile_commands.json
 *.elf
 *.o
 *.a
+
+# Vitis platform: keep the hardware description (hw/) and the BSP configuration
+# so the platform can be rebuilt from a fresh clone. BSP build outputs stay ignored.
+**/VITIS/**/bsp/libsrc/build_configs/
+**/VITIS/**/bsp/lib/*
+!**/VITIS/**/bsp/lib/.gitkeep
+!/Submission/SoC_Dice_Plain/VITIS/basys3component/hw/**/*.bit
+!/Submission/SoC_Dice_Plain/VITIS/basys3component/hw/**/*.mmi
+!/Submission/SoC_Dice_Plain/VITIS/basys3component/hw/*.xsa

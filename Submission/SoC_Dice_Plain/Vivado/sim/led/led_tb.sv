@@ -51,7 +51,7 @@ module ledcntrl_top_tb;
 
 
     // ========================================================
-    // 10 kHz simulation clock
+    // 20 kHz simulation clock (25 us half period = 50 us period)
     // ========================================================
 
     initial begin
@@ -282,6 +282,62 @@ end
 
         master.read_blocking(
             32'h0000_0008,
+            rd_data,
+            HSIZE_B32,
+            8'h00,
+            HBURST_SINGLE
+        );
+
+
+        // ----------------------------------------------------
+        // NEW: Mask the interrupt
+        // INT_MASK = 1
+        // ----------------------------------------------------
+
+        wr_data[0] = 32'h0000_0001;
+
+        master.write(
+            32'h0000_0004,
+            wr_data,
+            HSIZE_B32,
+            8'h00,
+            HBURST_SINGLE
+        );
+
+        master.idle();
+
+
+        // ----------------------------------------------------
+        // NEW: int_out must stay low while masked
+        // 100 clocks = 5 PWM periods, so events do happen
+        // ----------------------------------------------------
+
+        repeat (100) begin
+            @(posedge clk);
+            if (int_out !== 1'b0)
+                $error("int_out went high while the interrupt was masked");
+        end
+
+
+        // ----------------------------------------------------
+        // NEW: Raw status should be 1 (event happened)
+        // ----------------------------------------------------
+
+        master.read_blocking(
+            32'h0000_0008,
+            rd_data,
+            HSIZE_B32,
+            8'h00,
+            HBURST_SINGLE
+        );
+
+
+        // ----------------------------------------------------
+        // NEW: Masked status should be 0 (event blocked)
+        // ----------------------------------------------------
+
+        master.read_blocking(
+            32'h0000_000C,
             rd_data,
             HSIZE_B32,
             8'h00,

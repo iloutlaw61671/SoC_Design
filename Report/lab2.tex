@@ -48,5 +48,31 @@ analyzing the linting and synthesis reports of the implementation.
     \label{fig:7seg_lint}
 \end{figure}
 \section{Discussion}
-The 7-segment display controller was implemented and verified with a testbench, which uses the provided APB master to write to and read from the registers. Figure~\ref{fig:7seg_setup} shows the setup of the module, with \texttt{0x1234} written to VAL, \texttt{0x000F} written to DIM and \texttt{0x0001} written to CTL. Figure~\ref{fig:digit0} shows digit 0 displaying the segment pattern for `4'. Similarly, Figure~\ref{fig:digit1}, Figure~\ref{fig:digit2} and Figure~\ref{fig:digit3} show digits 1, 2 and 3 displaying `3', `2' and `1' respectively.
-\newpage
+The 7-segment display controller was implemented and verified with a testbench, which uses the provided APB master to write to and read from the registers. Figure~\ref{fig:7seg_setup} shows the setup of the module, with \texttt{0x1234} written to VAL, \texttt{0x000F} written to DIM and \texttt{0x0001} written to CTL. Figure~\ref{fig:digit0} shows digit 0 displaying the segment pattern for `4'. Similarly, Figure~\ref{fig:digit1}, Figure~\ref{fig:digit2} and Figure~\ref{fig:digit3} show digits 1, 2 and 3 displaying `3', `2' and `1' respectively. Figure~\ref{fig:7seg_lint} shows
+the linting results of the 7 segment display module. Some bits of the APB write data bus are never read, starting at bit 17. This is intended. The VAL register uses bits 15--0 for the four digits and bits 16, 20, 24 and 28 for the decimal points. The remaining bits are reserved in the register specification and are therefore ignored in the module.
+
+The current version of the controller was synthesized out of context for
+Artix-7 (\texttt{xc7a35tcpg236-2}) with a 100\,MHz clock constraint. Table~\ref{tab:7seg_synth} summarizes the resource
+utilization. The 43 flip-flops match the registers in the RTL: 1 for the
+enable bit in CTL, 16 for the four digits and 4 for the decimal points in VAL,
+4 for the brightness value in DIM, 16 for the refresh counter and 2 for the
+active digit select. The 64 LUTs implement the combinational logic of the design such as register write and readback
+logic and the seven-segment decoder. No block RAM or DSP resources are used.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    Resource & Used & Available & Utilization \\
+    \midrule
+    Slice LUTs & 64 & 20,800 & 0.31\,\% \\
+    Flip-flops (FDCE) & 43 & 41,600 & 0.10\,\% \\
+    CARRY4 & 4 & -- & -- \\
+    Block RAM tiles & 0 & 50 & 0\,\% \\
+    DSP slices & 0 & 90 & 0\,\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Synthesis utilization of the 7-segment display driver.}
+  \label{tab:7seg_synth}
+\end{table}
+

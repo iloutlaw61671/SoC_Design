@@ -1,35 +1,73 @@
 \chapter{Peripheral Firmware and Debugging}
 
-\section{Firmware and ILA}
+\section{Task Description}
 
-The Lab 6 snapshot configures the LED controller for 1\,kHz at 100\% duty
-cycle, reads AXI GPIO channel~1, and copies the value to the LED enable
-register. The System ILA probes the display APB bus, the LED AHB-Lite bus,
-and the instruction and data local memory buses.
+The task was to connect all board LEDs to the LED controller and the
+seven-segment pins to the display controller, and to add an Integrated Logic
+Analyzer (ILA) that probes the AHB interface of the LED controller, the APB
+interface of the display controller, and the data and instruction local
+memory buses (DLMB and ILMB) of the MicroBlaze. 
+Functions to define the display content, to define the LED dimming, and to
+generate a random number and show it on the seven-segment display were required. A linting report of the design was also required.
 
-\section{Synthesis Utilization}
+\section{Figures}
 
-Table~\ref{tab:resources} records the available Vivado 2025.2 synthesis
-results for the standalone display controller and two board revisions.
-The Lab 6 board run includes the processor subsystem, controllers, and ILA.
-It uses 1,215 LUTs as memory and 46.5 of the 50 block RAM tiles (93\%).
+\evidencefigure{lab6-ila-apb.png}{ILA capture of the APB read of the seven-segment value register after btnC is released.}{fig:lab6-ila}{Capture an APB transaction in the Hardware Manager ILA window (trigger on \texttt{SLOT\_1\_APB\_psel}).}
 
-\begin{table}[htbp]
-  \centering
-  \begin{tabular}{@{}lrrl@{}}
-    \toprule
-    Synthesis scope & Slice LUTs & FFs & Block RAM tiles \\
-    \midrule
-    \texttt{sev\_seg} (Lab 2 standalone) & 56 & 47 & 0 \\
-    \texttt{basys3\_top} (Lab 5 full design) & 2,388 & 2,225 & 32 \\
-    \texttt{basys3\_top} (Lab 6 full design) & 7,481 & 8,329 & 46.5 \\
-    Final seven-segment controller & & & Pending \\
-    Final LED controller & & & Pending \\
-    Final \texttt{soc\_top} block design & & & Pending \\
-    \bottomrule
-  \end{tabular}
-  \caption{Archived resource counts and pending measurements.}
-  \label{tab:resources}
-\end{table}
+\evidencefigure{lab6-lint.png}{Vivado lint findings for the full design.}{fig:lab6-lint}{Run the linter on \texttt{basys3\_top} and capture the result.}
 
-\todo{Export final hierarchical synthesis utilization for the two controllers and the SoC block design. Record RAMB36, RAMB18, and LUTRAM where reported.}
+\section{Discussion}
+
+The application accesses the controllers through their memory-mapped
+registers. The display controller is at base address \texttt{0x44A0\_0000}
+and the LED controller at \texttt{0x44A1\_0000}. Three functions
+implement the required features:
+
+\begin{itemize}
+  \item \texttt{display(d3, d2, d1, d0)} configures four digit values into the
+        \texttt{VAL} register of the display.
+  \item \texttt{config(frequency, duty)} writes the PWM frequency in Hz and
+        the duty cycle in percent to the \texttt{CFG} register of the LED
+        controller.
+  \item \texttt{dice()} returns a random number from 1 to 6 using
+        \texttt{rand()~\%~6~+~1}. \texttt{roll\_dice()} calls it for each
+        enabled digit and passes the results to \texttt{display()}.
+\end{itemize}
+
+The System ILA records the probed buses inside the running FPGA. While the roll button (btnC at the time of this capture, BTNU from Lab~7 on) is held, the firmware writes a
+new random value to the display on every loop pass. When the button is released,
+it reads the \texttt{VAL} register once and sends the value over UART. The
+ILA was triggered on \texttt{psel = 1} and \texttt{pwrite = 0}. Figure~\ref{fig:lab6-ila} shows the
+read at address \texttt{0x44A0\_0004}.  
+prdata holds \texttt{0x0000\_4145}. The UART printed ``The values are 4 1 4 5'' for the
+same button release, so the value seen on the bus matches the firmware
+output.
+
+The linter was run on the full design with \texttt{basys3\_top} as top
+module and reported 35 findings (Figure~\ref{fig:lab6-lint}).
+
+
+\begin{itemize}
+  \item ASSIGN-1 and QOR-1: (one each) point to the phase subtraction in
+        \texttt{ledcntrl\_top}. They are the same two findings as in Lab~3.
+  \item ASSIGN-5: Some crossbar
+        outputs are left unconnected (\texttt{awprot}, \texttt{arprot},
+        \texttt{wstrb}).
+  \item  ASSIGN-6: In \texttt{basys3\_top} these are the AHB
+        signals which are not used. \texttt{hburst}, \texttt{hmastlock}, \texttt{hprot} and
+        \texttt{hsize} are not used by the LED controller. The
+        \texttt{apb\_1} port only returns a fixed value and is not read. The 
+        pulse outputs \texttt{deb\_dout\_pls} are not used, and in \texttt{gpio\_out}, 
+         only bits~7 to 0 are used to drive the LEDs. The address signals from the crossbar have more bits than the slaves use.
+This is seen in the read and write address buses (\texttt{ARADDR},
+\texttt{AWADDR}) of crossbar ports M00, M01 and M03. Some unused registers were observed in the provided debounce module as well.
+  \item ASSIGN-10: 
+        The buttons \texttt{btnL}, \texttt{btnR} and certain switches
+        in \texttt{basys3\_top} are unused. The upper \texttt{haddr} bits,
+        \texttt{htrans[0]} and \texttt{hwdata[31:24]} in
+        \texttt{ledcntrl\_top} and
+        \texttt{pwdata[31:17]} in \texttt{sev\_seg} are never read.
+  \item INFER-2 (one finding) reports a \texttt{case} statement without a
+        \texttt{default} branch in the provided \texttt{ste\_debounce}
+        module. 
+\end{itemize}

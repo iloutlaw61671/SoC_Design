@@ -3,26 +3,55 @@
 \section{Task Description}
 
 The task was to implement a dice application with output on the seven-segment
-display and over UART. The firmware was required to read the FPGA build version
-from GPIO channel~1 and the debounced \texttt{BTNU} and \texttt{SW[3:0]}
-inputs from channel~2. The switches select the dice to roll. A press of
+display and over UART. The design was extended with an AXI UART Lite connected
+to the UART pins of the board and a dual channel GPIO. One GPIO channel reads a
+build version value and the other reads the debounced \texttt{BTNU} and
+\texttt{SW[3:0]} inputs. The switches select the dice to roll. A press of
 \texttt{BTNU} was required to roll the selected dice, update their display
-digits, and transmit the results over UART.
+digits, and transmit the results over UART. Basic functions to read the version
+value and to send data to the PC over UART were also required.
 
-% Pending evidence: GPIO wiring, version readback, dice generation, and UART output.
+\section{Figures}
 
-\section{Results}
-
-The dice application was demonstrated on a Digilent BASYS3, as shown in
-Fig.~\ref{fig:basys3-running}.
-
-\begin{figure}[!htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=\linewidth]{figures/final/basys3-running.jpg}
+  \includegraphics[width=0.8\linewidth]{figures/final/basys3-running.jpg}
   \caption{Rolled dice values on the seven-segment display.}
   \label{fig:basys3-running}
 \end{figure}
 
-\IfFileExists{figures/final/uart.png}{%
-  \evidencefigure{uart.png}{Serial terminal showing dice results from the running board.}{fig:uart}{}%
-}{}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\linewidth]{figures/Lab7/uart_terminal_btnu.png}
+  \caption{Serial terminal (9600 baud) showing the dice values sent over UART after each BTNU release.}
+  \label{fig:uart}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/Lab7/uartlite_block.png}
+  \caption{AXI UART Lite in the block design, connected to the board UART pins (\texttt{uart\_0}).}
+  \label{fig:uartlite}
+\end{figure}
+
+\section{Discussion}
+
+The version value is added in \texttt{basys3\_top} and connected to the
+input of GPIO channel~2. It has to be changed by hand for every new build. The
+function \texttt{read\_version()} reads this channel, and the firmware only
+rolls the dice when the version is the expected value. 
+
+The debounced inputs are read from GPIO channel~1. The first four switches enable
+the corresponding digit, with \texttt{SW3} controlling the leftmost digit. While
+\texttt{BTNU} is held, the firmware rolls new values for the enabled digits
+and writes them to the display. Disabled digits show 0
+(Figure~\ref{fig:basys3-running}).
+
+The AXI UART Lite (Figure~\ref{fig:uartlite}) is at base address
+\texttt{0x4060\_0000} (9600 baud.) When \texttt{BTNU} is released, the firmware reads the \texttt{VAL}
+register back and sends the four digit values to the PC over UART
+(Figure~\ref{fig:uart}). 
+
+The final design, including the dual GPIO and the UART Lite, was linted once.
+The results are shown in Figure~\ref{fig:lab6-lint}. A small deviation from the specification exists where the channels of the GPIO 
+are swapped. The version value is read from channel~2 and the debounced inputs from channel~1. This however does not change the functionality of the design.

@@ -18,8 +18,8 @@
 #define LED_CTL        (LED_BASE + 0x010u)    /* 16 LED enable bits     */
 #define LED_CFG        (LED_BASE + 0x014u)
 
-/* GPIO bits: btnC = bit 6, sw0..sw3 = bits 2..5 */
-#define BTN_C          (1u << 6)
+/* GPIO bits: btnU = bit 0, sw0..sw3 = bits 2..5 */
+#define BTN_U          (1u << 0)
 
 
 //for 7 seg
@@ -60,6 +60,10 @@ void roll_dice(u32 en)
     display(d3, d2, d1, d0);
 }
 
+u32 read_version(XGpio *gpio)
+{
+    return XGpio_DiscreteRead(gpio, 2);
+}
 
 int main()
 {
@@ -67,24 +71,27 @@ int main()
     u32 value;
     u32 version;
     u32 result;
-    u32 last;
+    u32 last=0;
     XGpio_Initialize(&gpio, XPAR_AXI_GPIO_0_BASEADDR);
     XGpio_SetDataDirection(&gpio, 1, 0xFFFFFFFF);   //all inputs
     XGpio_SetDataDirection(&gpio, 2, 0xFFFFFFFF); // channel 2
-    Xil_Out32(SEG7_DIM, 0xFu);   //full brightness
+    Xil_Out32(LED_CTL, 0xFFFFu); //enable all leds
+     config(1000u, 50u);          //1 kHz PWM, 50 % duty = half brightness
+    Xil_Out32(SEG7_DIM, 0xFu);   //full brightness 7 seg
     Xil_Out32(SEG7_CTL, 1u);     //display on
     display(0, 0, 0, 0);
 
     while(1) {
+        
         value = XGpio_DiscreteRead(&gpio, 1);   //read switches and buttons
-        version = XGpio_DiscreteRead(&gpio, 2); 
+        version = read_version(&gpio);  
 
-        if ((value & BTN_C)&& (version == 1)) 
+        if ((value & BTN_U)&& (version == 1)) 
         {
             roll_dice((value >> 2) & 0xFu);     //sw0..sw3 as mask because deb_out has it in this order
         }                                       //{sw[15], btnC, sw[3], sw[2], sw[1], sw[0], btnD, btnU}
     
-        if ((last & BTN_C) && !(value & BTN_C))
+        if ((last & BTN_U) && !(value & BTN_U))
          {
             result = Xil_In32(SEG7_VAL);        //read the shown digits back
             xil_printf("The values are %d %d %d %d\r\n",
