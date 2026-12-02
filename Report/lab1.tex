@@ -2,22 +2,30 @@
 
 \section{Task Description}
 
-The task was to create the Vivado block design \texttt{soc\_top} for the
-BASYS3 dice project. The processor subsystem was required to provide memory,
-serial I/O, GPIO, timing, and interfaces for the display and LED controllers.
+The task was to build the processor subsystem \texttt{soc\_top} in the Vivado
+project \texttt{basys3\_top}. This subsystem forms the basis of the BASYS3
+dice system, which uses switches to select up to four independent dice and
+shows the results on the seven-segment display (Figure~\ref{fig:lab1-overview}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/Lab1/dice-system-overview.pdf}
+  \caption{Dice system overview.}
+  \label{fig:lab1-overview}
+\end{figure}
 
 \section{Block Design}
 
-The design uses the MicroBlaze 11.0 IP with 128\,KiB of local block
-RAM. The AXI crossbar connects the processor to GPIO, UART Lite, a timer,
-an interrupt controller, and the peripheral bridges. The controller addresses
-are listed in Table~\ref{tab:address-map}.
-
+MicroBlaze accesses local memory through its instruction and data buses. An
+AXI crossbar connects it to GPIO, UART Lite, a timer, an interrupt controller,
+and the peripheral bridges. The lab workflow also covered assigning addresses,
+validating the block design, creating an HDL wrapper, and generating the output
+products.
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{figures/Lab1/BlockDesign.jpg}
-  \caption{Vivado block design with the APB and AHB-Lite bridges.}
+  \caption{Vivado block design of the dice system.}
   \label{fig:lab1-bd}
 \end{figure}
 

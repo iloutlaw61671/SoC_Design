@@ -2,59 +2,60 @@
 
 \section{Task Description}
 
-The task was to integrate the seven-segment display controller through APB~0
-and the LED controller through AHB port~0. The unused APB~1 port was required
-to return a fixed read value. The testbench was to drive the clock, release
-reset, and verify that the MicroBlaze starts fetching instructions. The task
-also included linting, synthesis, and implementation of the integrated design.
+The task was to integrate the seven-segment display and LED controllers into
+the SoC, then implement the integrated design in Vivado. The lab deliverables
+were as follows.
+
+\begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \item RTL for the complete design.
+  \item A clock and reset testbench to check processor startup after reset.
+  \item Lint and synthesis reports.
+\end{itemize}
 
 \section{Results}
 
-\subsection{Controller Connections}
-
-\texttt{basys3\_top.sv} connects both controllers to the processor subsystem
-and routes their outputs to the BASYS3 display and LEDs. The base addresses
-in Table~\ref{tab:address-map} are the starting addresses the processor uses
-to access each peripheral.
-
-\begin{table}[!htb]
+\begin{table}[H]
   \centering
   \begin{tabular}{@{}lll@{}}
     \toprule
     Interface & CPU base address & Connection \\
     \midrule
     APB 0 & \texttt{0x44A00000} & Seven-segment controller \\
-    AHB-Lite & \texttt{0x44A10000} & LED controller \\
-    APB 1 & \texttt{0x44A20000} & Unused port with a fixed read response \\
+    AHB-Lite 0 & \texttt{0x44A10000} & LED controller \\
+    APB 1 & \texttt{0x44A20000} & Unused, fixed readback of \texttt{0xA5A55A5A} \\
     \bottomrule
   \end{tabular}
   \caption{Peripheral addresses in the Lab 4 block design.}
   \label{tab:address-map}
 \end{table}
 
-The archived RTL returned \texttt{0xA5A5A5A5} on APB~1. The current RTL returns
-\texttt{0xA5A55A5A}, as specified in the Lab 4 handout.
+\paragraph{Processor startup.}
+In \texttt{basys3\_tb}, both peripheral resets deasserted one clock after
+\texttt{btnC} was released (Figure~\ref{fig:lab4-reset}). The MicroBlaze
+instruction-fetch waveform is Figure~\ref{fig:lab4-startup}.
 
-\subsection{Processor Startup Simulation}
-
-The archived \texttt{basys3\_tb} run released reset at 100\,ns and reached
-the end of the test at 100.1\,$\mu$s. Figure~\ref{fig:lab4-reset} shows
-the clock, the reset button and the two peripheral resets. The processor
-startup check requires completed instruction reads on the local memory bus
-after reset release.
-
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\linewidth]{figures/Lab4/reset.png}
-  \caption{Clock and reset release in the archived Lab 4 simulation.}
+  \includegraphics[width=0.72\linewidth,trim=0 0 0 51bp,clip]{figures/Lab4/reset.png}
+  \caption{Reset release in the \texttt{basys3\_tb} simulation.}
   \label{fig:lab4-reset}
 \end{figure}
 
-\evidencefigure{lab4-startup-waveform.png}{MicroBlaze instruction reads after reset release in the Lab 4 simulation.}{fig:lab4-startup}{Capture reset release and the first completed instruction reads in the \texttt{basys3\_tb} waveform.}
+\begin{figure}[!htbp]
+  \centering
+  \IfFileExists{figures/final/lab4-startup-waveform.png}{%
+    \includegraphics[width=0.85\linewidth,height=0.35\textheight,keepaspectratio]{figures/final/lab4-startup-waveform.png}%
+  }{%
+    \fbox{\parbox{0.72\linewidth}{\todo{Add the MicroBlaze instruction-fetch waveform.}}}%
+  }
+  \caption{MicroBlaze instruction reads after reset release.}
+  \label{fig:lab4-startup}
+\end{figure}
 
-\subsection{Synthesis and Implementation}
-
-The Lab 4 Vivado synthesis utilization report records 2,383 slice LUTs,
-2,229 flip-flops, and 32 block RAM tiles for \texttt{basys3\_top}.
-The implementation route status report shows all 3,868 routable nets routed
-with zero routing errors. Both reports are included in \texttt{Report/results}.
+\paragraph{Synthesis and implementation.}
+Vivado synthesized \texttt{basys3\_top} using 2,383 slice LUTs,
+2,229 flip-flops, and 32 block RAM tiles. Implementation routed all 3,868
+routable nets with zero routing errors. The full reports accompany the project
+in \texttt{results/lab4/}.

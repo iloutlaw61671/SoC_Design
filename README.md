@@ -50,8 +50,17 @@ Save the final images under `Report/figures/final/` using these filenames.
 
 The Lab 6 archive also contains an ILA capture. It can document hardware bus activity if needed. The module simulations provide the waveform evidence requested for the report.
 
-To regenerate the single project ZIP from the final committed tree, run this from the repository root.
+To regenerate the project ZIP from the final committed tree, run this from the repository root in Bash. It includes the available Lab 4 and 5 reports under the project's `results/` directory. Add the Lab 4 lint export to `Submission/SoC_Dice_Plain/results/lab4/` once it is available and include it in the committed tree.
 
-```powershell
-git archive --format=zip --prefix=SoC_Dice_Plain/ --output=Submission/SoC_Dice_Plain.zip HEAD:Submission/SoC_Dice_Plain
+```sh
+git archive --format=zip --output=Submission/SoC_Dice_Plain.zip \
+  --prefix=SoC_Dice_Plain/results/lab4/ \
+  --add-file=Report/results/basys3_top_utilization_synth_lab4.rpt \
+  --add-file=Report/results/basys3_top_route_status_lab4.rpt \
+  --prefix=SoC_Dice_Plain/results/lab5/ \
+  --add-file=Report/results/LintingReportLab05.xlsx \
+  --add-file=Report/results/lab05_basys3_top.vds \
+  --add-file=Report/results/lab05basys3_top_utilization_synth.pb \
+  --add-file=Report/results/lab5_utilization.txt \
+  --prefix=SoC_Dice_Plain/ HEAD:Submission/SoC_Dice_Plain
 ```

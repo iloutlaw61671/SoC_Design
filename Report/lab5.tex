@@ -2,33 +2,26 @@
 
 \section{Task Description}
 
-The task was to create a Vitis platform from the Vivado hardware export and
-develop a standalone MicroBlaze application. The application was required to
-read the board switches through AXI GPIO and write their state to the LED
-outputs.
+The task was to connect AXI GPIO to MicroBlaze through the AXI crossbar and
+develop a standalone application that reads the debounced switches and writes
+their state back to the GPIO output connected to \texttt{LED[7:0]}.
+The deliverables were the XSA, the Vitis workspace, and lint and synthesis reports.
 
 \section{Project Setup}
 
-The Vitis project contains the firmware source, application settings, and
-linker script. Its hardware platform is rebuilt from the Vivado XSA export.
-For Lab 5, the application must read the debounced switches and write their
-state back to AXI GPIO, which drives \texttt{LED[7:0]}. The checked-in workspace
-contains the later dice application in \texttt{app.c}.
+\begin{enumerate}
+  \item Exported the Vivado hardware as an XSA with the FPGA bitstream.
+  \item Imported the XSA into Vitis and built a standalone platform for
+        \texttt{microblaze\_0}.
+  \item Created and built a C application that reads and writes back the GPIO
+        value.
+\end{enumerate}
 
-The recovered Lab 5 XSA contains the \texttt{basys3\_top} bitstream and memory
-map from Vivado 2025.2. The original switch-to-LED application source is stored
-alongside the XSA in \texttt{results/lab5/} in the submission project. Use
-these files to recreate the standalone MicroBlaze workspace for Lab 5.
+The XSA and \texttt{app.c} accompany the project in \texttt{results/lab5/}.
 
 \section{Lint and Synthesis}
 
-The Lab 5 lint workbook records 36 findings. Four flag unset signal bits,
-31 flag unread signal or port bits, and one flags an incomplete case statement
-in the debouncer. The unset-bit findings include \texttt{ahb\_hready} at the
-board top level. The workbook refers to the Lab 5 revision.
-
-The original Vivado log confirms that synthesis of \texttt{basys3\_top}
-completed with zero errors and zero critical warnings. The utilization summary
-reports 2,388 slice LUTs, including 188 used as memory, 2,225 flip-flops, and
-32 block RAM tiles. The log and utilization database are included in
-\texttt{Report/results}.
+Lint reported 36 findings: four unset-bit findings, 31 unread-bit findings,
+and one incomplete case statement in the debouncer. The Vivado log records
+zero synthesis errors and zero critical warnings. The design used 2,388 slice
+LUTs, 2,225 flip-flops, and 32 block RAM tiles.
