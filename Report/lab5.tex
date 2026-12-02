@@ -11,12 +11,14 @@ outputs.
 
 The Vitis project contains the firmware source, application settings, and
 linker script. Its hardware platform is rebuilt from the Vivado XSA export.
-The standalone application starts in \texttt{app.c}. The latest archived
-firmware forwards the GPIO input to the dedicated LED controller, as described
-in Lab~6.
+For Lab 5, the application must read the debounced switches and write their
+state back to AXI GPIO, which drives \texttt{LED[7:0]}. The checked-in workspace
+contains the later dice application in \texttt{app.c}.
 
-The archived Lab 5 XSA contains the \texttt{basys3\_top} bitstream and memory
-map from Vivado 2025.2.
+The recovered Lab 5 XSA contains the \texttt{basys3\_top} bitstream and memory
+map from Vivado 2025.2. The original switch-to-LED application source is stored
+alongside the XSA in \texttt{results/lab5/} in the submission project. Use
+these files to recreate the standalone MicroBlaze workspace for Lab 5.
 
 \section{Lint and Synthesis}
 
@@ -25,6 +27,8 @@ The Lab 5 lint workbook records 36 findings. Four flag unset signal bits,
 in the debouncer. The unset-bit findings include \texttt{ahb\_hready} at the
 board top level. The workbook refers to the Lab 5 revision.
 
-Vivado completed synthesis of \texttt{basys3\_top} with zero errors and zero
-critical warnings. The utilization summary reports 2,388 slice LUTs, including
-188 used as memory, 2,225 flip-flops, and 32 block RAM tiles.
+The original Vivado log confirms that synthesis of \texttt{basys3\_top}
+completed with zero errors and zero critical warnings. The utilization summary
+reports 2,388 slice LUTs, including 188 used as memory, 2,225 flip-flops, and
+32 block RAM tiles. The log and utilization database are included in
+\texttt{Report/results}.

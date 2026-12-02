@@ -2,14 +2,18 @@
 
 Moodle deadline **Friday, 11 December 2026 at 23:59**.
 
-- `Report/` contains the FH JOANNEUM LaTeX report, waveform images and archived synthesis reports. Edit the chapter for your lab in `lab1.tex` through `lab7.tex`. `main.tex` includes them in order. Run `./Report/build.ps1` from the repository root with pdfLaTeX installed. The PDF is `Report/build/SoC-Lab-Report.pdf`. In Overleaf, use the contents of `Report/` as the project and select `main.tex` and pdfLaTeX.
+- `Report/` contains the FH JOANNEUM LaTeX report, waveform images and archived synthesis reports. Edit the chapter for your lab in `lab1.tex` through `lab7.tex`. `main.tex` includes them in order. With pdfLaTeX installed, run `./Report/build.sh` on Linux or `./Report/build.ps1` in PowerShell from the repository root. Both write `Report/build/SoC-Lab-Report.pdf`. In Overleaf, use the contents of `Report/` as the project and select `main.tex` and pdfLaTeX.
 - `Submission/SoC_Dice_Plain/` contains the current Vivado and Vitis source projects, based on `SoC_Dice_PlainAfterLab6Done.zip`. The project README explains how to open the Vivado project, run the testbenches, and recreate the Vitis platform.
 - `Submission/SoC_Dice_Plain.zip` is the local source archive for this snapshot. Git ignores simulation databases, synthesis and implementation outputs, Vitis build products, and local ZIPs. The testbench source, waveform screenshots, and selected utilization reports are kept with the project.
 
-The Lab 2 lint screenshot is in `Report/figures/Lab2/`. The Lab 5 lint workbook
-and utilization summary are in `Report/results/`. The original Lab 2 and Lab 5
-synthesis logs, Lab 5 utilization database, and Lab 5 XSA are archived locally
-under `Report/results/raw/` and ignored by Git.
+The Lab 2 lint screenshot is in `Report/figures/Lab2/`. `Report/results/`
+contains the original Lab 4 synthesis utilization and routing reports, and the
+Lab 5 lint workbook, synthesis log, utilization database and readable summary.
+
+### Lab 4 and 5 checkpoints
+
+- **Lab 4.** The local `Submission/SoC_Dice_PlainExportedXSALab4.zip` holds the historical Vivado project and the `sim_2` waveform database. To regenerate the missing lint report, extract the ZIP outside the current project, open its `basys3_top.xpr` in Vivado 2025.2, and run and export RTL lint for `basys3_top`. For the startup check, inspect the saved waveform or rerun `sim_2` and capture the MicroBlaze instruction reads after reset. The recovered reset screenshot is in `Report/figures/Lab4/`.
+- **Lab 5.** `Submission/SoC_Dice_Plain/results/lab5/` contains the original XSA with bitstream and the switch-to-LED `app.c`. To recreate the workspace, create a platform from this XSA in Vitis 2025.2 with `microblaze_0` and a standalone domain. Create an empty application against that platform, add the recovered `app.c`, build both components, and verify the switch-to-LED behavior on the BASYS3.
 
 ## Lab responsibilities
 

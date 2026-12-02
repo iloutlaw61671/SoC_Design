@@ -1,5 +1,6 @@
 # Local report output and verification scratch files
-/Report/build/
+/Report/build/*
+!/Report/build/SoC-Lab-Report.pdf
 /Report/results/raw/
 /.work/
 *.aux
@@ -38,15 +39,20 @@ xsim.dir/
 *.vds
 *_utilization_synth.pb
 
-# Keep only the utilization reports referenced in the report or submission.
+# Keep the synthesis and implementation evidence referenced in the report or submission.
 !/Report/results/sev_seg_utilization_synth_lab2.rpt
 !/Report/results/basys3_top_utilization_synth_lab6.rpt
+!/Report/results/basys3_top_utilization_synth_lab4.rpt
+!/Report/results/basys3_top_route_status_lab4.rpt
+!/Report/results/lab05_basys3_top.vds
+!/Report/results/lab05basys3_top_utilization_synth.pb
 !/Report/results/ledcntrl_utilization_synth_lab3.rpt
 !/Report/results/ledcntrl_timing_synth_lab3.rpt
 !/Submission/SoC_Dice_Plain/results/final_utilization.rpt
 
-# Keep the final hardware platform so the Vitis platform can be rebuilt from a fresh clone.
+# Keep the hardware exports for the final and Lab 5 Vitis platforms.
 !/Submission/SoC_Dice_Plain/Vivado/basys3_top.xsa
+!/Submission/SoC_Dice_Plain/results/lab5/lab_05basys3_top.xsa
 
 # Vitis workspace state, platform outputs and application builds
 **/VITIS/**/.ide/
